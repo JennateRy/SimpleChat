@@ -1,8 +1,8 @@
-package edu.seg2105.edu.server.backend;
 // This file contains material supporting section 3.7 of the textbook:
 // "Object Oriented Software Engineering" and is issued under the open-source
 // license found at www.lloseng.com 
 
+package edu.seg2105.edu.server.backend;
 
 import ocsf.server.*;
 
@@ -45,11 +45,44 @@ public class EchoServer extends AbstractServer
    * @param msg The message received from the client.
    * @param client The connection from which the message originated.
    */
-  public void handleMessageFromClient
-    (Object msg, ConnectionToClient client)
+  public void handleMessageFromClient(Object msg, ConnectionToClient client)
   {
-    System.out.println("Message received: " + msg + " from " + client);
-    this.sendToAllClients(msg);
+    if(msg instanceof String && ((String)msg).startsWith("#login "))
+    {
+      String loginID = ((String)msg).substring(7).trim();
+      if(client.getInfo("loginID") != null)
+      {
+        try { client.close(); } catch(Exception e) {}
+        return;
+      }
+      client.setInfo("loginID", loginID);
+      this.sendToAllClients(loginID + " has logged in.");
+    }
+    else
+    {
+      String loginID = (String) client.getInfo("loginID");
+      if(loginID == null) loginID = "Anonymous";
+      this.sendToAllClients(loginID + "> " + msg);
+      System.out.println(loginID + "> " + msg);
+    }
+  }
+
+  /**
+   * ADDED FOR EXERCISE:
+   * This method is called when a client connects to the server.
+   */
+  @Override
+  protected void clientConnected(ConnectionToClient client) {
+    System.out.println("A client has connected: " + client);
+  }
+
+  /**
+   * ADDED FOR EXERCISE:
+   * This method is called when a client disconnects from the server.
+   */
+  @Override
+  protected void clientDisconnected(ConnectionToClient client) {
+    System.out.println("A client has disconnected: " + client);
   }
     
   /**
@@ -71,7 +104,6 @@ public class EchoServer extends AbstractServer
     System.out.println
       ("Server has stopped listening for connections.");
   }
-  
   
   //Class methods ***************************************************
   

@@ -1,7 +1,8 @@
-package edu.seg2105.client.ui;
 // This file contains material supporting section 3.7 of the textbook:
 // "Object Oriented Software Engineering" and is issued under the open-source
 // license found at www.lloseng.com 
+
+package edu.seg2105.client.ui;
 
 import java.io.*;
 import java.util.Scanner;
@@ -14,9 +15,9 @@ import edu.seg2105.client.common.*;
  * chat interface in order to activate the display() method.
  * Warning: Some of the code here is cloned in ServerConsole 
  *
- * @author Fran&ccedil;ois B&eacute;langer
+ * @author François Bélanger
  * @author Dr Timothy C. Lethbridge  
- * @author Dr Robert Lagani&egrave;re
+ * @author Dr Robert Laganière
  */
 public class ClientConsole implements ChatIF 
 {
@@ -34,8 +35,6 @@ public class ClientConsole implements ChatIF
    */
   ChatClient client;
   
-  
-  
   /**
    * Scanner to read from the console
    */
@@ -47,16 +46,15 @@ public class ClientConsole implements ChatIF
   /**
    * Constructs an instance of the ClientConsole UI.
    *
+   * @param loginID The login ID
    * @param host The host to connect to.
    * @param port The port to connect on.
    */
-  public ClientConsole(String host, int port) 
+  public ClientConsole(String loginID, String host, int port) 
   {
     try 
     {
-      client= new ChatClient(host, port, this);
-      
-      
+      client = new ChatClient(loginID, host, port, this);
     } 
     catch(IOException exception) 
     {
@@ -113,23 +111,27 @@ public class ClientConsole implements ChatIF
   /**
    * This method is responsible for the creation of the Client UI.
    *
-   * @param args[0] The host to connect to.
+   * @param args[0] The login ID
+   * @param args[1] The host to connect to (optional)
+   * @param args[2] The port to connect on (optional)
    */
   public static void main(String[] args) 
   {
-    String host = "";
-
-
-    try
+    if(args.length < 1)
     {
-      host = args[0];
+      System.out.println("ERROR - No login ID specified. Connection aborted.");
+      System.exit(1);
     }
-    catch(ArrayIndexOutOfBoundsException e)
-    {
-      host = "localhost";
-    }
-    ClientConsole chat= new ClientConsole(host, DEFAULT_PORT);
+
+    String loginID = args[0];
+    String host = "localhost";
+    int port = DEFAULT_PORT;
+
+    if(args.length >= 2) host = args[1];
+    if(args.length >= 3) port = Integer.parseInt(args[2]);
+
+    ClientConsole chat = new ClientConsole(loginID, host, port);
     chat.accept();  //Wait for console data
   }
 }
-//End of ConsoleChat class
+//End of ClientConsole class
